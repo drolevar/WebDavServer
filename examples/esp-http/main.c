@@ -13,7 +13,10 @@ static const char *TAG = "webdav";
 
 static esp_err_t webdav_handler(httpd_req_t *httpd_req) {
         WebDav::Server *server = (WebDav::Server *) httpd_req->user_ctx;
-        WebDav::RequestEspIdf req(httpd_req, httpd_req->uri);
+        /* Request::getPath() returns the constructor argument verbatim, so
+         * map the HTTP URI to a filesystem path here using the server's
+         * rootURI/rootPath; otherwise stat()/access() see the raw URI. */
+        WebDav::RequestEspIdf req(httpd_req, server->uriToPath(httpd_req->uri));
         WebDav::ResponseEspIdf resp(httpd_req);
         int ret;
 
@@ -76,7 +79,11 @@ static esp_err_t webdav_handler(httpd_req_t *httpd_req) {
         resp.flushHeaders();
         resp.closeBody();
 
-        return ret;
+        /* doX() returns an HTTP status code (200, 207, 404…). esp_http_server
+         * expects esp_err_t where 0=OK; returning a non-zero status logs
+         * "uri handler execution failed" even though the response was
+         * delivered correctly. */
+        return ESP_OK;
 }
 
 void webdav_register(httpd_handle_t server, const char *root_path, const char *root_uri) {

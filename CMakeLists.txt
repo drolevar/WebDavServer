@@ -1,8 +1,8 @@
-list(APPEND COMPONENT_ADD_INCLUDEDIRS ./include)
-set(COMPONENT_SRCS
-./src/server.cpp
-./src/request.cpp
-./src/response.cpp
+idf_component_register(
+    SRCS
+        "src/server.cpp"
+        "src/request.cpp"
+        "src/response.cpp"
+    INCLUDE_DIRS "include"
+    REQUIRES esp_http_server
 )
-
-register_component()
